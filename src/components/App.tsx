@@ -16,6 +16,26 @@ import { UserTypeFilterProvider } from 'providers/UserTypeFilterProvider';
 
 export type Mode = 'dark' | 'light' | 'system';
 
+/**
+ * Get the base path for the application.
+ * Uses Vite's BASE_URL from import.meta.env (set at build time via BASE_URL env var).
+ * Falls back to '/' if not set.
+ */
+function getBasePath(): string {
+  // Vite provides import.meta.env.BASE_URL which is set from the base config
+  // This is available at runtime after build
+  if (typeof import.meta !== 'undefined' && import.meta.env) {
+    const viteBase = (import.meta.env as { BASE_URL?: string }).BASE_URL;
+    if (viteBase) {
+      // Remove trailing slash for BrowserRouter basename
+      return viteBase.endsWith('/') ? viteBase.slice(0, -1) : viteBase;
+    }
+  }
+
+  // Default to root (empty string for BrowserRouter)
+  return '';
+}
+
 const AppRoutes = () => {
   const updatedRoutesConfig = [...routesConfig];
   tools.forEach((tool) => {
@@ -59,7 +79,7 @@ function App() {
         >
           <CustomSnackBarProvider>
             <UserTypeFilterProvider>
-              <BrowserRouter>
+              <BrowserRouter basename={getBasePath()}>
                 <Navbar
                   mode={mode}
                   onChangeMode={() => {
